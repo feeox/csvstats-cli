@@ -56,3 +56,14 @@ test("reports missing files", () => {
   assert.equal(code, 1);
   assert.match(lines.join("\n"), /ENOENT/);
 });
+
+test("rejects multi-character delimiters", () => {
+  const { dir, file } = withCsv(`a,b
+1,2
+`);
+  const { lines, io } = capture();
+  const code = main([file, "--delimiter", "::"], io);
+  rmSync(dir, { recursive: true, force: true });
+  assert.equal(code, 2);
+  assert.match(lines.join("\n"), /delimiter must be one character/);
+});
